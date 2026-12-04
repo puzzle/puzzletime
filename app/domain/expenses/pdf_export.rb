@@ -7,7 +7,7 @@
 
 module Expenses
   class PdfExport
-    require 'mini_magick'
+    require 'open3'
 
     attr_accessor :pdf
     attr_reader   :expense, :entries
@@ -23,7 +23,7 @@ module Expenses
       @expenses ||=
         Expense
         .includes(:employee, :reviewer, :reviewer)
-        .includes(order: :work_item, receipt_attachment: [{ blob: [{ preview_image_attachment: :blob }] }])
+        .includes(order: :work_item, receipt_attachment: :blob)
         .where(id: entries)
         .order('employees.lastname')
         .order(:payment_date)
@@ -32,30 +32,14 @@ module Expenses
     def build
       validate
       setup_fonts
-      pages.each_with_index do |e, i|
-        @expense = e[:expense]
+      expenses.each_with_index do |e, i|
+        @expense = e
         pdf.start_new_page unless i.zero?
-        add_header if e[:header]
-        add_receipt(e[:page])
+        add_header
+        add_receipt
         reset_model_data
       end
       pdf.number_pages('Seite <page>/<total>', at: [pdf.bounds.right - 60, pdf.bounds.bottom + 5])
-    end
-
-    def pages
-      expenses.flat_map do |exp|
-        if exp.receipt.content_type == 'application/pdf' && page_count(exp) > 1
-          (1..exp.receipt.metadata[:page_count]).to_a.flat_map do |page_num|
-            { header: page_num == 1, expense: exp, page: page_num }
-          end
-        else
-          { header: true, expense: exp, page: 1 }
-        end
-      end
-    end
-
-    def page_count(exp)
-      exp.receipt.metadata[:page_count]
     end
 
     def generate
@@ -187,11 +171,11 @@ module Expenses
       'Es wurde kein Beleg beigelegt.'
     end
 
-    def add_receipt(page)
+    def add_receipt
       return unless receipt_printable?
 
       case receipt.content_type
-      when 'application/pdf' then add_pdf_receipt(page - 1)
+      when 'application/pdf' then add_pdf_receipt
       when /image/ then add_image_receipt
       end
     end
@@ -208,12 +192,20 @@ module Expenses
       add_receipt_adding_errors(e, 'image')
     end
 
-    def add_pdf_receipt(page_num)
+    # poppler cli instead of vips, which blocks its untrusted pdf loader (CVE-2026-66066)
+    def add_pdf_receipt
       blob.open do |file|
-        pdf_image = ::Vips::Image.new_from_file(file.path, page: page_num)
-        image = pdf_image.thumbnail_image(Settings.expenses.receipt.max_pixel)
-        source = ::ImageProcessing::Vips.source(image)
-        pdf.image source.call, position: :center, fit: [image_width, image_height]
+        Dir.mktmpdir do |dir|
+          _, error, status = Open3.capture3('pdftoppm', '-png', '-scale-to', Settings.expenses.receipt.max_pixel.to_s,
+                                            file.path, File.join(dir, 'page'))
+          raise "pdftoppm failed: #{error}" unless status.success?
+
+          # pdftoppm zero-pads the page numbers, so Dir's sorted names are in page order
+          Dir[File.join(dir, 'page-*.png')].each_with_index do |png, i|
+            pdf.start_new_page unless i.zero?
+            pdf.image png, position: :center, fit: [image_width, image_height]
+          end
+        end
       end
     rescue StandardError => e
       add_receipt_adding_errors(e, 'pdf')

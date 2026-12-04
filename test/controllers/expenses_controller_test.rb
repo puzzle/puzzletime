@@ -77,6 +77,48 @@ class ExpensesControllerTest < ActionController::TestCase
     assert_operator 100, :>, blob.metadata[:height]
   end
 
+  test 'POST#create attaches a pdf receipt as is' do
+    login_as(:pascal)
+    Expense.delete_all
+
+    post :create, params: {
+      employee_id: employees(:pascal).id,
+      expense: {
+        employee_id: employees(:pascal).id,
+        payment_date: Time.zone.today.to_json,
+        amount: 42,
+        kind: 'other',
+        description: 'blabliblu',
+        receipt: fixture_file_upload(Rails.root.join('test/fixtures/files/two-pages.pdf').to_s, 'application/pdf')
+      }
+    }
+
+    blob = Expense.last.receipt.blob
+
+    assert_equal 'two-pages.pdf', blob.filename.to_s
+    assert_equal 'application/pdf', blob.content_type
+  end
+
+  test 'POST#create rejects a receipt that only claims to be a pdf' do
+    login_as(:pascal)
+    Expense.delete_all
+
+    post :create, params: {
+      employee_id: employees(:pascal).id,
+      expense: {
+        employee_id: employees(:pascal).id,
+        payment_date: Time.zone.today.to_json,
+        amount: 42,
+        kind: 'other',
+        description: 'blabliblu',
+        receipt: Rack::Test::UploadedFile.new(StringIO.new('no pdf'), 'application/pdf', original_filename: 'fake.pdf')
+      }
+    }
+
+    assert_equal 0, Expense.count
+    assert_includes assigns(:expense).errors[:receipt], 'ist kein gültiges PDF'
+  end
+
   test 'PUT#update redirects to expense_review if review param is set' do
     expense = expenses(:pending)
 
