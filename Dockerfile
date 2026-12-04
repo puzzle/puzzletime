@@ -9,7 +9,7 @@ ARG BUNDLER_VERSION="2.6.7"
 # Packages
 # ARG BUILD_PACKAGES="nodejs build-essential libc6"
 ARG BUILD_PACKAGES="libvips42"
-ARG RUN_PACKAGES="bash libpq5 libvips42 libvips-dev neovim poppler-utils postgresql-client"
+ARG RUN_PACKAGES="bash libpq5 libvips42 neovim poppler-utils postgresql-client"
 
 # Scripts
 ARG PRE_INSTALL_SCRIPT
