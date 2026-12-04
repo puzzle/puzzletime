@@ -2,6 +2,7 @@
 
 class ExpensesController < ManageController
   require 'ruby-vips'
+  require 'open3'
   include Filterable
 
   self.optional_nesting = [Employee]
@@ -144,14 +145,16 @@ class ExpensesController < ManageController
 
   def attach_pdf
     tmp_file = receipt_param.tempfile
-    filename = "#{File.basename(receipt_param.original_filename.to_s, '.*')}.pdf"
-    page_count = pdf_pages_amount(tmp_file.path)
+    unless pdf_file?(tmp_file.path)
+      entry.errors.add(:receipt, 'ist kein gültiges PDF')
+      throw :abort
+    end
 
-    entry.receipt.attach(io: File.open(tmp_file), filename:, content_type: 'application/pdf', metadata: { page_count: })
+    filename = "#{File.basename(receipt_param.original_filename.to_s, '.*')}.pdf"
+    entry.receipt.attach(io: File.open(tmp_file), filename:, content_type: 'application/pdf')
   end
 
-  def pdf_pages_amount(filepath_pdf)
-    first_page = ::Vips::Image.new_from_file(filepath_pdf, page: 0, n: 1)
-    first_page.get('n-pages')
+  def pdf_file?(path)
+    Open3.capture3('pdfinfo', path).last.success?
   end
 end

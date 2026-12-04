@@ -48,7 +48,7 @@ jobs:
           PGDATESTYLE: German
         run: |
           sudo apt-get -yqq update
-          sudo apt-get -yqq install libpq-dev libvips-dev
+          sudo apt-get -yqq install libpq-dev libvips-dev poppler-utils
           gem install bundler --version '~> 2'
           bundle install --jobs 4 --retry 3
           bundle exec rails db:create
