@@ -138,7 +138,7 @@ class WorktimesController < CrudController
   end
 
   def set_selected_date
-    @selected_date = params[:week_date].present? ? Date.parse(params[:week_date]) : Time.zone.today
+    @selected_date = params[:week_date].present? ? Period.parse_date(params[:week_date]) : Time.zone.today
   rescue ArgumentError
     @selected_date = Time.zone.today
   end

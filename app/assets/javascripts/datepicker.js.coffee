@@ -36,8 +36,24 @@ app.datepicker = new class
       [true, '', '']  # allow all dates by default
 
 
+  # jQuery UI's 'yy' needs four digits, so on Enter it would pick the highlighted day
+  # instead; expand d.m.yy with the same century cutoff as the backend (%y: 00-68 => 20xx)
+  expandShortYear = (event) ->
+    $input = $(event.target)
+    value = $.trim($input.val())
+    return unless /^\d{1,2}\.\d{1,2}\.\d{2}$/.test(value)
+    try
+      date = $.datepicker.parseDate('dd.mm.y', value, { shortYearCutoff: 68 })
+      $input.datepicker('setDate', date)
+    catch
+      # invalid day or month: leave the input to server validation
+
   init: ->
     $('input.date').each((_i, elem) ->
+      # bound before .datepicker() so it runs ahead of its Enter handling
+      $(elem).off('.shortYear')
+        .on('keydown.shortYear', (event) -> expandShortYear(event) if event.key == 'Enter')
+        .on('change.shortYear', expandShortYear)
       $(elem).datepicker($.extend({}, options, {
         changeYear: $(elem).data('changeyear')
         changeMonth: $(elem).data('changemonth')
