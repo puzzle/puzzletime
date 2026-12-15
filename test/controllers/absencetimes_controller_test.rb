@@ -105,6 +105,15 @@ class AbsencetimesControllerTest < ActionController::TestCase
     assert_match(/15 Absenzen wurden erfasst/, flash[:notice])
   end
 
+  def test_create_multiabsence_with_two_digit_year
+    login_as(:long_time_john)
+    post :create, params: {
+      absencetime: { absence_id: absences(:vacation), work_date: '7.7.14', create_multi: 'true', duration: '1' }
+    }
+
+    assert_redirected_to action: 'index', week_date: Date.new(2014, 7, 7)
+  end
+
   def test_create_other_multiabsence
     work_date = Date.new(2014, 7, 1)
     post :create, params: {

@@ -38,6 +38,10 @@ class PeriodTest < ActiveSupport::TestCase
     assert_equal 0, Period.new(Date.new(2004, 12, 31), Date.new(2004, 12, 1)).vacation_factor_sum
   end
 
+  def test_parse_date_with_two_digit_year
+    assert_equal Date.new(2024, 7, 1), Period.new('1.7.24', nil).start_date
+  end
+
   def test_parse
     travel_to Date.new(2000, 1, 5)
     period = Period.parse('3M')

@@ -15,7 +15,7 @@ class ExportReportController < ApplicationController
       format.html
       format.csv do
         if params[:date].present?
-          rep = report.new(Time.zone.parse(params[:date]))
+          rep = report.new(Period.parse_date(params[:date]))
           send_csv(rep.to_csv, rep.filename)
         else
           flash[:alert] = 'Bitte wählen Sie ein Stichdatum.'

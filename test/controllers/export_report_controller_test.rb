@@ -41,6 +41,12 @@ class ExportReportControllerTest < ActionController::TestCase
     assert_match(/Funktionsanteile per 23.01.2000/, response.body)
   end
 
+  test 'GET export csv interprets two-digit years in the current century' do
+    get :index, params: { date: '23.1.24', report: :role_distribution, format: :csv }
+
+    assert_csv_http_headers('puzzletime_funktionsanteile_20240123.csv')
+  end
+
   test 'GET export has a button to download overtime_vacations csv' do
     get :index
 

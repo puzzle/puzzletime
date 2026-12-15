@@ -70,7 +70,7 @@ module Forms
     def date_or_nil(value)
       unless value.is_a? Date
         begin
-          value = Date.parse(value)
+          value = Period.parse_date(value)
         rescue StandardError
           value = nil
         end

@@ -34,6 +34,12 @@ class WorktimesControllerTest < ActionController::TestCase
     assert_equal Date.new(2014, 1, 5), assigns(:week_days).last
   end
 
+  def test_date_picker_week_switcher_with_two_digit_year
+    get :index, params: { week_date: '31.12.13' }
+
+    assert_equal Date.new(2013, 12, 30), assigns(:week_days).first
+  end
+
   def test_worktimes
     get :index, params: { week_date: '2006-12-8' }
 
