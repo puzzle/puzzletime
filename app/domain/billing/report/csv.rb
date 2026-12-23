@@ -27,11 +27,12 @@ module Billing
       private
 
       def header
-        ['Kunde', 'Status', 'Geleistet', 'Verrechenbar', 'Verrechnet', 'Verrechnung offen']
+        ['Kunde', 'Auftrag', 'Status', 'Abschlussdatum', 'Geleistet', 'Verrechenbar', 'Verrechnet', 'Verrechnung offen']
       end
 
       def row(e)
-        [e.client, e.status.to_s, e.supplied_amount, e.billable_amount, e.billed_amount,
+        [e.client, "#{e.work_item.path_shortnames}: #{e.order}", e.status.to_s,
+         e.closed_at&.strftime('%d.%m.%Y'), e.supplied_amount, e.billable_amount, e.billed_amount,
          e.not_billed_amount]
       end
     end

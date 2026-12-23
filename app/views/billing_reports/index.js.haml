@@ -3,5 +3,5 @@
 -#  or later. See the COPYING file at the top-level directory or at
 -#  https://github.com/puzzle/puzzletime.
 
-$('.list').html('#{j(render('list'))}');
+$('.list').html('#{j(render('list') + render('actions'))}');
 = render 'shared/flash_alert'
