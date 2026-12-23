@@ -166,7 +166,7 @@ class EmployeeMasterDataControllerTest < ActionController::TestCase
                  response.headers['Content-Disposition']
   end
 
-  test 'GET vcards renders employees with missing optional attributes correctly' do
+  test 'GET vcards exports only contact data, without address and birthday' do
     get :vcards
 
     expected_pedro = <<~VCF
@@ -174,11 +174,9 @@ class EmployeeMasterDataControllerTest < ActionController::TestCase
       VERSION:3.0
       N:Dolores;Pedro;;;
       FN:Pedro Dolores
-      ADR;TYPE=HOME,PREF:;;Belpstrasse 7;Bern;;3007;
       TEL;TYPE=WORK,VOICE:0310000000
       TEL;TYPE=CELL,PREF,VOICE:0780000000
       EMAIL;TYPE=WORK,PREF:bol@bla.ch
-      BDAY:19420204
       END:VCARD
     VCF
 
