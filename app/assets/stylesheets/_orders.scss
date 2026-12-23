@@ -6,7 +6,7 @@
 .orders-header {
   padding: 15px $grid-gutter-width 0 $grid-gutter-width;
   background-color: $gray-lighter;
-  z-index: 0;
+  z-index: 3; // keep selectize dropdown above input-group inputs (z-index 2)
 
   .back {
     padding-top: 7px;
